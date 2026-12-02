@@ -1,0 +1,4 @@
+*.tmp.png
+*.q.png
+render.log
+__pycache__/

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<!-- Pixelbian retro wallpapers, Pixel 6 size, native palettes.
+     Install to /usr/share/gnome-background-properties/pixelbian-retro.xml (see install.sh) -->
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Tidewater</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/tidewater-blue.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/tidewater-blue-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Citrus Arc</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/citrus-arc-orange.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/citrus-arc-orange-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Aurora Lake</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/aurora-lake-green.png</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Grape Glass</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/grape-glass-purple.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/grape-glass-purple-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Lime Bubbles</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/lime-bubbles-green.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/lime-bubbles-green-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Spectrum</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/spectrum-rainbow.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/spectrum-rainbow-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Still Water</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/still-water-blue.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/still-water-blue-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Horizon</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/horizon-purple.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/horizon-purple-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Chrome Dunes</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/chrome-dunes-blue.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/chrome-dunes-blue-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Bloom</name>
+    <filename>/usr/share/backgrounds/pixelbian/retro/bloom-pink.png</filename>
+    <filename-dark>/usr/share/backgrounds/pixelbian/retro/bloom-pink-dark.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+  </wallpaper>
+</wallpapers>
