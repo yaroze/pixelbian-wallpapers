@@ -2,3 +2,4 @@
 *.q.png
 render.log
 __pycache__/
+*.tmp

@@ -16,6 +16,8 @@ The Pixelbian repository (`phone/ui/wallpapers/s60-style`) only points here.
     <resolution>/<design>-<palette>[-dark].png
     contact-sheets/<resolution>-overview.png   all designs in their own colours
     contact-sheets/<resolution>/<design>.png   one design in every palette
+    index.json                       catalogue: designs, palettes, every file with size and SHA-256
+    thumbs/pixel6/<design>-<palette>[-dark].jpg  small previews for apps
 
 `-dark` is the OLED variant: mostly black. `aurora-lake` is a night scene and
 exists only in its dark form, so its files have no suffix.
@@ -83,10 +85,11 @@ present, they shrink the PNGs: 256-colour palettes with dithering, which the
 grain hides.
 
     ./generate.py --list                                   # what exists
-    ./generate.py --out . --jobs 4 --sheets                # everything
+    ./generate.py --out . --jobs 4 --sheets --index        # everything
     ./generate.py --out . --res pixel6 --only bloom --palette pink teal
     ./generate.py --out . --palette native                 # original colours only
     ./generate.py --out . --sheets-only                    # just the contact sheets
+    ./generate.py --out . --index-only                     # just index.json and thumbs/
 
 `--skip-existing` resumes a run that was interrupted. The full set has 850
 images, 170 per resolution: 9 designs x 9 or 10 palettes x vivid and dark,
@@ -103,7 +106,41 @@ On a Mac, run it in a Debian container:
         python3-numpy python3-pil optipng pngquant
     EOF
     podman run --rm -e OPENBLAS_NUM_THREADS=1 -v "$PWD":/w -w /w wallpaper-tools \
-        python3 generate.py --out /w --jobs 4 --sheets
+        python3 generate.py --out /w --jobs 4 --sheets --index
+
+## Catalogue (`index.json`)
+
+Apps download single wallpapers on demand instead of cloning this
+repository. `--index` (or `--index-only`) describes every PNG present in the
+output directory in `index.json` and writes a JPEG thumbnail of each Pixel 6
+image to `thumbs/pixel6/` (400 px tall, about 4 to 11 KB, 1.5 MB for all
+170). Only the Pixel 6 set has thumbnails: the Pixelbian app that reads the
+catalogue offers the phone's own size. Images and thumbnails are deterministic,
+so a rerun changes nothing unless the images changed.
+
+```
+{
+ "schema": 1,                       bumped on any change older readers would get wrong
+ "thumb_height": 400,
+ "resolutions": {"pixel6": {"width": 1080, "height": 2400, "description": "..."}, ...},
+ "palettes": {"blue": {"chip": ["#4699fe"]}, "rainbow": {"chip": ["#fd7468", ...]}, ...},
+ "designs": [{"id": "tidewater", "name": "Tidewater", "description": "...",
+              "native": "blue", "palettes": ["orange", ...], "variants": ["vivid", "dark"]}, ...],
+ "files": [
+  {"resolution": "pixel6", "design": "tidewater", "palette": "blue", "variant": "vivid",
+   "path": "pixel6/tidewater-blue.png", "size": 974970, "sha256": "...",
+   "thumb": {"path": "thumbs/pixel6/tidewater-blue.jpg", "size": 6315, "sha256": "..."}},
+  ...
+ ]
+}
+```
+
+`chip` holds swatch colours for a palette picker: one colour, or several for
+a mixed palette (`rainbow`). Paths are relative to the repository root, so a
+reader fetches `https://raw.githubusercontent.com/<owner>/pixelbian-wallpapers/<commit>/<path>`
+from a pinned commit and checks each file against its `size` and `sha256`.
+A design whose only variant is `dark` (`aurora-lake`) has no `-dark` suffix.
+`files` has one entry per line, so diffs stay readable.
 
 ## Installing on Pixelbian (example)
 
@@ -113,7 +150,8 @@ On a Mac, run it in a Debian container:
 Settings lists them, each with its dark version. Phosh reads
 `org.gnome.desktop.background` and, on the lock screen,
 `org.gnome.desktop.screensaver`. The Pixelbian image build does not install
-these wallpapers, and its default wallpaper is "Oriole".
+these wallpapers, and its default wallpaper is "Oriole". Its app "Fundos"
+downloads single wallpapers through `index.json` when the user asks.
 
 ## Licence
 

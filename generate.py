@@ -20,17 +20,21 @@ Most designs have a vivid and a dark (OLED) variant.
   generate.py --out DIR                       # everything
   generate.py --out DIR --res pixel6 --only bloom --palette pink blue
   generate.py --out DIR --palette native --sheets
+  generate.py --out DIR --index-only           # catalogue for apps
   generate.py --list
 
 Output: DIR/<resolution>/<design>-<palette>[-dark].png and, with --sheets,
 DIR/contact-sheets/<resolution>/<design>.png plus
-DIR/contact-sheets/<resolution>-overview.png.
+DIR/contact-sheets/<resolution>-overview.png; with --index, DIR/index.json
+and DIR/thumbs/<resolution>/<design>-<palette>[-dark].jpg (see "catalogue").
 
 Needs python3-numpy and python3-pil; pngquant and optipng are used when
 present to shrink the PNGs.
 """
 import argparse
 import colorsys
+import hashlib
+import json
 import math
 import os
 import shutil
@@ -1055,6 +1059,98 @@ def make_sheets(out, resolutions, designs):
     return made
 
 
+# ---------------------------------------------------------------- catalogue
+# index.json describes every image in the output directory, so that an app can
+# offer them for download without cloning the repository: the designs, their
+# palettes and variants, and for each file its size and SHA-256. Small JPEG
+# thumbnails (THUMB_RES only: the Pixelbian app "Fundos" shows the phone set)
+# are listed with their own size and hash. Bump INDEX_SCHEMA on any change a
+# reader of an older schema would get wrong.
+INDEX_SCHEMA = 1
+THUMB_RES = ['pixel6']
+THUMB_H = 400
+THUMB_Q = 85
+RAINBOW_HUES = (27, 85, 145, 255, 305)
+
+
+def display_name(design):
+    return ' '.join(w.capitalize() for w in design.split('-'))
+
+
+def _hexs(rgb):
+    return '#' + ''.join(f'{round(float(v) * 255):02x}' for v in rgb)
+
+
+def chip(palette):
+    """Swatch colours of a palette (one, or several for a mixed palette), for pickers."""
+    if palette == 'rainbow':
+        return [_hexs(from_oklch(0.72, 0.17, h)) for h in RAINBOW_HUES]
+    th, cf, _ = PALETTES[palette]
+    return [_hexs(from_oklch(0.72, 0.17 * cf, th))]
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for block in iter(lambda: f.read(1 << 20), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _ref(out, rel):
+    p = os.path.join(out, rel)
+    return {'path': rel, 'size': os.path.getsize(p), 'sha256': _sha256(p)}
+
+
+def make_thumb(src, dst):
+    with Image.open(src) as im:
+        im = im.convert('RGB')
+        w = round(THUMB_H * im.width / im.height)
+        small = im.resize((w, THUMB_H), Image.LANCZOS)
+    tmp = dst + '.tmp'
+    small.save(tmp, 'JPEG', quality=THUMB_Q, optimize=True)
+    os.replace(tmp, dst)
+
+
+def make_index(out):
+    """Writes OUT/thumbs/<res>/*.jpg and OUT/index.json for the PNGs present in OUT."""
+    files, palettes = [], {}
+    for res in FRAMES:
+        for name, d in DESIGNS.items():
+            for pal in d[6]:
+                for v in d[1]:
+                    rel = f'{res}/{filename(name, pal, v)}'
+                    if not os.path.exists(os.path.join(out, rel)):
+                        continue
+                    e = {'resolution': res, 'design': name, 'palette': pal, 'variant': v}
+                    e.update(_ref(out, rel))
+                    if res in THUMB_RES:
+                        trel = f'thumbs/{res}/{filename(name, pal, v)[:-4]}.jpg'
+                        os.makedirs(os.path.dirname(os.path.join(out, trel)), exist_ok=True)
+                        make_thumb(os.path.join(out, rel), os.path.join(out, trel))
+                        e['thumb'] = _ref(out, trel)
+                    files.append(e)
+                    palettes.setdefault(pal, {'chip': chip(pal)})
+    doc = {
+        'schema': INDEX_SCHEMA,
+        'thumb_height': THUMB_H,
+        'resolutions': {k: {'width': v['size'][0], 'height': v['size'][1], 'description': v['desc']}
+                        for k, v in FRAMES.items()},
+        'palettes': {k: palettes[k] for k in list(PALETTES) + ['rainbow'] if k in palettes},
+        'designs': [{'id': k, 'name': display_name(k), 'description': v[7], 'native': v[3],
+                     'palettes': list(v[6]), 'variants': list(v[1])} for k, v in DESIGNS.items()],
+    }
+    # one file per line keeps diffs readable
+    text = json.dumps(doc, indent=1, ensure_ascii=False)[:-2]
+    text += ',\n "files": [\n' + ',\n'.join('  ' + json.dumps(f, separators=(',', ':')) for f in files)
+    text += '\n ]\n}\n'
+    path = os.path.join(out, 'index.json')
+    with open(path + '.tmp', 'w') as f:
+        f.write(text)
+    os.replace(path + '.tmp', path)
+    return path, len(files)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -1070,6 +1166,9 @@ def main():
     ap.add_argument('--no-optimise', action='store_true')
     ap.add_argument('--sheets', action='store_true', help='also write contact sheets')
     ap.add_argument('--sheets-only', action='store_true')
+    ap.add_argument('--index', action='store_true',
+                    help='also write the catalogue: index.json and thumbs/ (from every PNG in --out)')
+    ap.add_argument('--index-only', action='store_true', help='only the catalogue')
     ap.add_argument('--list', action='store_true')
     a = ap.parse_args()
 
@@ -1100,7 +1199,7 @@ def main():
                     if a.skip_existing and os.path.exists(path):
                         continue
                     tasks.append((res, name, pal, v, path, not a.no_optimise))
-    if not a.sheets_only and tasks:
+    if not (a.sheets_only or a.index_only) and tasks:
         t0 = time.time()
         total = 0
         if a.jobs > 1:
@@ -1118,6 +1217,9 @@ def main():
     if a.sheets or a.sheets_only:
         for p in make_sheets(a.out, resolutions, designs):
             print(p)
+    if a.index or a.index_only:
+        path, n = make_index(a.out)
+        print(f'{path}: {n} files')
     return 0
 
 
